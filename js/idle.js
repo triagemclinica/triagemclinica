@@ -5,7 +5,7 @@ import { $ } from './utils.js';
 const CHAVE = 'triagem:ultimaAtividade';
 const EVENTOS = ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart', 'scroll'];
 const PADRAO_MIN = 6;
-const PADRAO_AVISO_SEG = 30;
+const PADRAO_AVISO_SEG = 60;
 
 let limiteMs = PADRAO_MIN * 60 * 1000;
 let avisoMs = PADRAO_AVISO_SEG * 1000;
@@ -84,4 +84,19 @@ export function parar() {
 export function continuar() {
   esconderAviso();
   registrar();
+}
+
+// Mensagem exibida na tela depois que a sessão é encerrada por inatividade.
+const CHAVE_FIM = 'triagem:encerradoPorInatividade';
+
+export function marcarEncerramento(minutos) {
+  try { localStorage.setItem(CHAVE_FIM, String(minutos)); } catch (e) { /* ignore */ }
+}
+
+export function consumirEncerramento() {
+  try {
+    const m = localStorage.getItem(CHAVE_FIM);
+    localStorage.removeItem(CHAVE_FIM);
+    return m;
+  } catch (e) { return null; }
 }
