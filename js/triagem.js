@@ -3,6 +3,7 @@ import {
   showToast, refreshIcons, todayLocal, dateToLocalStr
 } from './utils.js';
 import { salvarPaciente, excluirPaciente } from './db.js';
+import { confirmarSenha } from './reautenticar.js';
 
 const SPECIALTY_BADGES = {
   'Transplante Renal': 'bg-cyan-50 text-cyan-800 border-cyan-200',
@@ -524,7 +525,9 @@ async function confirmDelete() {
   if (!pendingDeleteId) return;
   const id = pendingDeleteId;
   try {
-    await excluirPaciente(id);
+    if (!(await confirmarSenha('A exclusão do registro não pode ser desfeita.'))) return;
+    const alvo = patients.find((p) => p.id === id);
+    await excluirPaciente(id, userEmail, alvo?.name);
     closeDeleteModal();
     showToast('Registro excluído.');
   } catch (err) {
