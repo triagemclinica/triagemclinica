@@ -7,21 +7,24 @@ import {
   $, showScreen, showToast, normalizeEmail, emailKey, refreshIcons
 } from './utils.js';
 import {
-  getAcesso, listenPacientes, listenAcessos, listenSolicitacoes, listenConfig
+  getAcesso, listenPacientes, listenAcessos, listenSolicitacoes,
+  listenConfig, listenHistorico, listenConexao, registrarHistorico
 } from './db.js';
-import { initAuthUi, limparFormularioLogin, mostrarAvisoInatividade } from './auth.js';
+import { initAuthUi, limparFormularioLogin } from './auth.js';
 import * as triagem from './triagem.js';
 import * as config from './configuracoes.js';
 import * as indicadores from './indicadores.js';
 import * as idle from './idle.js';
-import { aplicarPrefs } from './preferencias.js';
+import { definirExigencia } from './reautenticar.js';
+import { aplicarAparencia, aplicarPrefs } from './preferencias.js';
 
 let unsubs = [];
 let runId = 0;
+let emailAtual = '';
+let pendente = null;
 
 const TABS = ['triagem', 'indicadores', 'protocolo', 'config'];
-const TAB_ATIVA = ['text-white', 'border-white'];
-const TAB_INATIVA = ['text-teal-200', 'border-transparent', 'hover:text-white'];
+const SESSAO = 'triagem:sessaoConfirmada';
 
 function stopListeners() {
   unsubs.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
@@ -32,8 +35,8 @@ function switchTab(tab) {
   TABS.forEach((t) => {
     $(`view-${t}`).classList.toggle('hidden', t !== tab);
     const btn = $(`tab-${t}`);
-    TAB_ATIVA.forEach((c) => btn.classList.toggle(c, t === tab));
-    TAB_INATIVA.forEach((c) => btn.classList.toggle(c, t !== tab));
+    if (t === tab) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
   refreshIcons();
 }
@@ -49,9 +52,30 @@ function onDbError(err) {
   );
 }
 
-function aoExpirarSessao(minutos) {
-  try { localStorage.setItem('triagem:desconectadoPorInatividade', String(minutos)); } catch (e) { /* ignore */ }
+// Registra a saída antes de encerrar a sessão (com limite de tempo, para nunca travar).
+async function registrarSaida(acao, detalhe) {
+  if (!emailAtual) return;
+  await Promise.race([
+    registrarHistorico(acao, detalhe, emailAtual),
+    new Promise((resolve) => setTimeout(resolve, 1500))
+  ]);
+}
+
+async function sair(acao, detalhe) {
+  await registrarSaida(acao, detalhe);
   signOut(auth);
+}
+
+async function aoExpirarSessao(minutos) {
+  idle.marcarEncerramento(minutos);
+  await registrarSaida('sessao_inativa', `Sem atividade por ${minutos} minutos`);
+  signOut(auth);
+}
+
+function setOnline(online) {
+  $('conn-dot').className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-red-500'}`;
+  $('conn-text').textContent = online ? 'Online' : 'Offline';
+  $('cfg-conn').textContent = online ? 'Online' : 'Offline';
 }
 
 function startApp(user, access) {
@@ -60,19 +84,20 @@ function startApp(user, access) {
 
   $('user-email').textContent = email;
   $('user-role').textContent = isAdmin ? 'Administrador' : 'Usuário';
-  $('tab-config').classList.toggle('hidden', !isAdmin);
 
   triagem.setUser(email);
   triagem.setRole(isAdmin);
+  config.setAdmin(isAdmin);
   unsubs.push(listenPacientes((lista) => {
     triagem.setPatients(lista);
     indicadores.setPatients(lista);
     if (isAdmin) config.setPatients(lista);
   }, onDbError));
 
-  // Tempo de inatividade definido pelo administrador. Se o nó não puder ser lido, vale o padrão (6 min).
+  // Regras de segurança definidas pelo administrador. Se não puderem ser lidas, valem os padrões.
   unsubs.push(listenConfig((cfg) => {
     idle.definirLimite(cfg.inatividadeMin, cfg.avisoSeg);
+    definirExigencia(cfg.exigirSenha);
     if (isAdmin) config.setConfig(cfg);
   }, () => {}));
 
@@ -80,6 +105,7 @@ function startApp(user, access) {
     config.setContext({ email });
     unsubs.push(listenAcessos((m) => config.setAcessos(m), onDbError));
     unsubs.push(listenSolicitacoes((m) => config.setSolicitacoes(m), onDbError));
+    unsubs.push(listenHistorico((l) => config.setHistorico(l), () => {}));
   }
 
   aplicarPrefs();
@@ -93,18 +119,27 @@ async function handleUser(user) {
   stopListeners();
   idle.parar();
   idle.definirLimite();
+  definirExigencia(true);
   triagem.setPatients([]);
   triagem.setRole(false);
   indicadores.setPatients([]);
   config.reset();
+  config.setHistorico([]);
 
   if (!user) {
+    emailAtual = '';
     limparFormularioLogin();
-    mostrarAvisoInatividade();
-    showScreen('auth');
+    const minutos = idle.consumirEncerramento();
+    if (minutos) {
+      $('idle-screen-min').textContent = minutos;
+      showScreen('idle');
+    } else {
+      showScreen('auth');
+    }
     return;
   }
 
+  emailAtual = normalizeEmail(user.email);
   showScreen('loading');
 
   // Quem define o acesso e o perfil é o BANCO (nó /acessos), nunca o código do site.
@@ -137,6 +172,7 @@ async function handleUser(user) {
 
 /* ------------------------------ Boot ------------------------------ */
 
+aplicarAparencia();
 initAuthUi({ onRefreshUser: () => handleUser(auth.currentUser) });
 triagem.init();
 indicadores.init();
@@ -145,9 +181,38 @@ config.init();
 document.querySelectorAll('[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
 });
-$('btn-logout').addEventListener('click', () => signOut(auth));
+$('btn-logout').addEventListener('click', () => sair('logout', 'Saída pelo botão Sair'));
 $('btn-idle-stay').addEventListener('click', idle.continuar);
+$('btn-idle-exit').addEventListener('click', () => sair('logout', 'Saída pelo aviso de inatividade'));
+$('btn-idle-relogin').addEventListener('click', () => showScreen('auth'));
+$('btn-resume-yes').addEventListener('click', () => {
+  try { sessionStorage.setItem(SESSAO, '1'); } catch (e) { /* ignore */ }
+  const u = pendente;
+  pendente = null;
+  handleUser(u);
+});
+$('btn-resume-no').addEventListener('click', () => { pendente = null; signOut(auth); });
 
+listenConexao(setOnline);
 refreshIcons();
 showScreen('loading');
-onAuthStateChanged(auth, handleUser);
+
+// Na primeira abertura, se já existe uma sessão salva, pergunta se deve continuar.
+let primeira = true;
+onAuthStateChanged(auth, (user) => {
+  let confirmada = false;
+  try { confirmada = sessionStorage.getItem(SESSAO) === '1'; } catch (e) { confirmada = true; }
+
+  if (primeira) {
+    primeira = false;
+    if (user && !confirmada) {
+      pendente = user;
+      $('resume-email').textContent = user.email;
+      showScreen('resume');
+      return;
+    }
+  }
+  if (user) { try { sessionStorage.setItem(SESSAO, '1'); } catch (e) { /* ignore */ } }
+  else { try { sessionStorage.removeItem(SESSAO); } catch (e) { /* ignore */ } }
+  handleUser(user);
+});
