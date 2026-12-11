@@ -2,8 +2,12 @@ import {
   $, escapeHtml, emailKey, normalizeEmail, isValidEmail,
   showToast, refreshIcons, formatDateTime
 } from './utils.js';
-import { concederAcesso, recusarSolicitacao, removerAcesso, alterarPapel, salvarConfig } from './db.js';
+import {
+  concederAcesso, recusarSolicitacao, removerAcesso, alterarPapel, salvarConfig,
+  registrarHistorico, limparHistorico, importarPacientes
+} from './db.js';
 import { carregarPrefs, salvarPrefs, aplicarPrefs } from './preferencias.js';
+import { confirmarSenha } from './reautenticar.js';
 
 let acessos = {};
 let solicitacoes = {};
@@ -89,10 +93,12 @@ async function handleSolicitacaoAction(e) {
     if (btn.dataset.action === 'approve') {
       const papel = card.querySelector('[data-role]').value;
       await concederAcesso({ ...s, papel }, ctx.email);
+      registrarHistorico('acesso_liberado', s.email, ctx.email);
       showToast(`Acesso liberado para ${s.email}.`);
     } else if (btn.dataset.action === 'reject') {
       if (!confirm(`Recusar a solicitação de ${s.nome} (${s.email})?`)) return;
       await recusarSolicitacao(key);
+      registrarHistorico('solicitacao_recusada', s.email, ctx.email);
       showToast('Solicitação recusada.');
     }
   } catch (err) {
@@ -151,8 +157,10 @@ async function handleAcessoClick(e) {
   const a = acessos[key];
   if (!a || isProtected(key)) return;
   if (!confirm(`Remover o acesso de ${a.email}?`)) return;
+  if (!(await confirmarSenha('Remover um acesso não pode ser desfeito.'))) return;
   try {
     await removerAcesso(key);
+    registrarHistorico('acesso_removido', a.email, ctx.email);
     showToast('Acesso removido.');
   } catch (err) {
     console.error(err);
@@ -167,6 +175,7 @@ async function handleAcessoChange(e) {
   if (isProtected(key)) return;
   try {
     await alterarPapel(key, select.value);
+    registrarHistorico('perfil_alterado', `${acessos[key]?.email || key} → ${select.value}`, ctx.email);
     showToast('Perfil atualizado.');
   } catch (err) {
     console.error(err);
@@ -193,6 +202,7 @@ async function handleAddAccess(e) {
       papel: $('acc-papel').value
     }, ctx.email);
     e.target.reset();
+    registrarHistorico('acesso_liberado', email, ctx.email);
     showToast(`Acesso liberado para ${email}.`);
   } catch (err) {
     console.error(err);
@@ -202,9 +212,19 @@ async function handleAddAccess(e) {
   }
 }
 
-/* ------------------------ Segurança, exibição, dados ------------------------ */
+/* ------------- Aparência, segurança, histórico e dados ------------- */
 
 let pacientes = [];
+let historico = [];
+let paletaAtual = 'marrom';
+
+const ROTULOS = {
+  login: 'Login', login_google: 'Login com Google', logout: 'Logout',
+  sessao_inativa: 'Sessão encerrada por inatividade',
+  paciente_criado: 'Paciente cadastrado', paciente_editado: 'Paciente editado', paciente_excluido: 'Paciente excluído',
+  acesso_liberado: 'Acesso liberado', acesso_removido: 'Acesso removido', perfil_alterado: 'Perfil alterado',
+  solicitacao_recusada: 'Solicitação recusada', backup_importado: 'Backup importado', historico_limpo: 'Histórico limpo'
+};
 
 export function setPatients(list) {
   pacientes = list || [];
@@ -213,7 +233,46 @@ export function setPatients(list) {
 
 export function setConfig(cfg) {
   $('cfg-idle').value = String(cfg.inatividadeMin || 6);
-  $('cfg-aviso').value = String(cfg.avisoSeg || 30);
+  $('cfg-aviso').value = String(cfg.avisoSeg || 60);
+  $('cfg-exigir-senha').checked = cfg.exigirSenha !== false;
+}
+
+export function setHistorico(lista) {
+  historico = lista || [];
+  renderHistorico();
+}
+
+export function setAdmin(admin) {
+  document.querySelectorAll('[data-admin]').forEach((el) => el.classList.toggle('hidden', !admin));
+  abrirSecao(admin ? 'acessos' : 'aparencia');
+}
+
+function renderHistorico() {
+  const filtro = $('hist-filtro').value;
+  const lista = historico.filter((h) => filtro === 'ALL' || h.acao === filtro);
+  $('hist-count').textContent = lista.length;
+  $('hist-list').innerHTML = lista.length === 0
+    ? '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Nenhum registro.</td></tr>'
+    : lista.map((h) => `
+      <tr class="hover:bg-slate-50/70">
+        <td class="py-2 px-4 whitespace-nowrap text-slate-600">${formatDateTime(h.em)}</td>
+        <td class="py-2 px-3 text-slate-800">${escapeHtml(h.usuario)}</td>
+        <td class="py-2 px-3 whitespace-nowrap font-medium text-slate-900">${escapeHtml(ROTULOS[h.acao] || h.acao)}</td>
+        <td class="py-2 px-3 text-slate-600">${escapeHtml(h.detalhe) || '—'}</td>
+      </tr>`).join('');
+}
+
+async function limparHist() {
+  if (!confirm('Apagar todo o histórico de atividades?')) return;
+  if (!(await confirmarSenha('Apagar o histórico não pode ser desfeito.'))) return;
+  try {
+    await limparHistorico();
+    registrarHistorico('historico_limpo', '', ctx.email);
+    showToast('Histórico apagado.');
+  } catch (err) {
+    console.error(err);
+    showToast('Não foi possível apagar o histórico.', true);
+  }
 }
 
 async function salvarSeguranca(e) {
@@ -223,7 +282,8 @@ async function salvarSeguranca(e) {
   try {
     await salvarConfig({
       inatividadeMin: Number($('cfg-idle').value),
-      avisoSeg: Number($('cfg-aviso').value)
+      avisoSeg: Number($('cfg-aviso').value),
+      exigirSenha: $('cfg-exigir-senha').checked
     });
     showToast('Configurações de segurança salvas.');
   } catch (err) {
@@ -234,13 +294,28 @@ async function salvarSeguranca(e) {
   }
 }
 
-function salvarExibicao() {
+function marcarPaleta() {
+  document.querySelectorAll('[data-paleta]').forEach((b) => {
+    const ativa = b.dataset.paleta === paletaAtual;
+    b.classList.toggle('ring-2', ativa);
+    b.classList.toggle('ring-teal-600', ativa);
+    b.setAttribute('aria-pressed', ativa);
+  });
+}
+
+function salvarAparencia() {
   salvarPrefs({
+    tema: $('pref-tema').value,
+    paleta: paletaAtual,
+    barra: $('pref-barra').value,
     densidade: $('pref-densidade').value,
     ordenacao: $('pref-ordenacao').value,
-    ocultarResumo: $('pref-resumo').checked
+    ocultarResumo: $('pref-resumo').checked,
+    guiaIndicadores: $('pref-guia-indicadores').checked,
+    guiaProtocolo: $('pref-guia-protocolo').checked
   });
   aplicarPrefs();
+  marcarPaleta();
 }
 
 function baixarBackup() {
@@ -255,6 +330,28 @@ function baixarBackup() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
   showToast('Backup baixado.');
+}
+
+async function importarBackup(e) {
+  const arquivo = e.target.files[0];
+  e.target.value = '';
+  if (!arquivo) return;
+  try {
+    const dados = JSON.parse(await arquivo.text());
+    const lista = Array.isArray(dados) ? dados : dados.pacientes;
+    const validos = (Array.isArray(lista) ? lista : []).filter((p) => p && typeof p === 'object'
+      && p.name && p.triageColor && p.symptoms && p.doctor && p.outcome);
+    if (validos.length === 0) return showToast('O arquivo não tem registros válidos.', true);
+    if (validos.length > 2000) return showToast('Arquivo grande demais (máximo de 2000 registros).', true);
+    if (!confirm(`Importar ${validos.length} registros? Os que tiverem o mesmo identificador serão sobrescritos.`)) return;
+    if (!(await confirmarSenha('A importação altera os dados dos pacientes.'))) return;
+    await importarPacientes(validos, ctx.email);
+    registrarHistorico('backup_importado', `${validos.length} registros`, ctx.email);
+    showToast(`${validos.length} registros importados.`);
+  } catch (err) {
+    console.error(err);
+    showToast('Não foi possível importar o arquivo.', true);
+  }
 }
 
 const NAV_ATIVO = ['bg-white', 'border-slate-200', 'text-slate-900', 'font-semibold'];
@@ -282,14 +379,29 @@ export function init() {
   });
   $('cfg-form').addEventListener('submit', salvarSeguranca);
   $('btn-backup').addEventListener('click', baixarBackup);
+  $('btn-import').addEventListener('click', () => $('file-import').click());
+  $('file-import').addEventListener('change', importarBackup);
+  $('btn-hist-clear').addEventListener('click', limparHist);
+
+  $('hist-filtro').innerHTML = '<option value="ALL">Todas as ações</option>' +
+    Object.entries(ROTULOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('hist-filtro').addEventListener('change', renderHistorico);
 
   const p = carregarPrefs();
+  paletaAtual = p.paleta;
+  $('pref-tema').value = p.tema;
+  $('pref-barra').value = p.barra;
   $('pref-densidade').value = p.densidade;
   $('pref-ordenacao').value = p.ordenacao;
   $('pref-resumo').checked = p.ocultarResumo;
-  ['pref-densidade', 'pref-ordenacao', 'pref-resumo'].forEach((id) => {
-    $(id).addEventListener('change', salvarExibicao);
+  $('pref-guia-indicadores').checked = p.guiaIndicadores;
+  $('pref-guia-protocolo').checked = p.guiaProtocolo;
+  ['pref-tema', 'pref-barra', 'pref-densidade', 'pref-ordenacao', 'pref-resumo',
+    'pref-guia-indicadores', 'pref-guia-protocolo'].forEach((id) => $(id).addEventListener('change', salvarAparencia));
+  document.querySelectorAll('[data-paleta]').forEach((b) => {
+    b.addEventListener('click', () => { paletaAtual = b.dataset.paleta; salvarAparencia(); });
   });
+  marcarPaleta();
 
-  abrirSecao('acessos');
+  abrirSecao('aparencia');
 }
