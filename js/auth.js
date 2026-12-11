@@ -250,3 +250,12 @@ export function limparFormularioLogin() {
   mostrarErro('');
   mostrarInfo('');
 }
+
+export function mostrarAvisoInatividade() {
+  let min = null;
+  try {
+    min = localStorage.getItem('triagem:desconectadoPorInatividade');
+    localStorage.removeItem('triagem:desconectadoPorInatividade');
+  } catch (e) { /* ignore */ }
+  if (min) mostrarInfo(`Você foi desconectado após ${min} minutos sem atividade. Entre novamente para continuar.`);
+}
