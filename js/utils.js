@@ -83,6 +83,8 @@ const SCREENS = {
   auth: 'auth-screen',
   verify: 'verify-screen',
   denied: 'denied-screen',
+  resume: 'resume-screen',
+  idle: 'idle-screen',
   app: 'app-root'
 };
 
