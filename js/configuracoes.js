@@ -1,4 +1,3 @@
-import { ADMIN_EMAIL } from './firebase-config.js';
 import {
   $, escapeHtml, emailKey, normalizeEmail, isValidEmail,
   showToast, refreshIcons, formatDateTime
@@ -30,9 +29,10 @@ export function reset() {
   renderSolicitacoes();
 }
 
-// O admin principal e o próprio usuário logado não podem ser removidos/rebaixados aqui.
+// O próprio usuário logado e contas protegidas (marcadas "isento" no console) não podem
+// ser removidas/rebaixadas por aqui.
 function isProtected(key) {
-  return key === emailKey(ctx.email) || key === emailKey(ADMIN_EMAIL);
+  return key === emailKey(ctx.email) || acessos[key]?.isento === true;
 }
 
 /* --------------------------- Solicitações --------------------------- */
