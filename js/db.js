@@ -89,3 +89,14 @@ export async function criarSolicitacao({ nome, email, ramal, setor }) {
 export async function recusarSolicitacao(key) {
   await remove(ref(db, `solicitacoes/${key}`));
 }
+
+/* ========================== CONFIGURAÇÕES ========================== */
+
+// Nó /configuracoes: leitura para usuários logados, escrita só para administradores (regras do banco).
+export function listenConfig(onData, onError) {
+  return onValue(ref(db, 'configuracoes'), (snap) => onData(snap.val() || {}), onError);
+}
+
+export async function salvarConfig(cfg) {
+  await update(ref(db, 'configuracoes'), cfg);
+}
