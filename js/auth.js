@@ -8,7 +8,7 @@ import {
   GoogleAuthProvider,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { criarSolicitacao } from './db.js';
+import { criarSolicitacao, registrarHistorico } from './db.js';
 import { $, showToast, isValidEmail, normalizeEmail } from './utils.js';
 
 const ERROS = {
@@ -31,6 +31,16 @@ const SILENCIOSOS = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'
 
 function msgErro(err) {
   return ERROS[err?.code] || 'Não foi possível concluir. Tente novamente.';
+}
+
+let falhas = 0;
+let bloqueioAte = 0;
+
+function lembrarEmail(email) {
+  try {
+    if ($('auth-remember').checked) localStorage.setItem('triagem:email', email);
+    else localStorage.removeItem('triagem:email');
+  } catch (e) { /* ignore */ }
 }
 
 let modo = 'signin'; // 'signin' | 'signup'
@@ -125,6 +135,31 @@ async function enviarSolicitacao(e) {
 export function initAuthUi({ onRefreshUser }) {
   onRefresh = onRefreshUser;
 
+  // E-mail lembrado neste computador
+  try {
+    const salvo = localStorage.getItem('triagem:email');
+    if (salvo) { $('auth-email').value = salvo; $('auth-remember').checked = true; }
+  } catch (e) { /* ignore */ }
+
+  // Aviso de Caps Lock nos campos de senha
+  ['auth-password', 'auth-password2'].forEach((id) => {
+    const campo = $(id);
+    const checar = (ev) => $('caps-warning').classList.toggle(
+      'hidden', !(ev.getModifierState && ev.getModifierState('CapsLock'))
+    );
+    campo.addEventListener('keydown', checar);
+    campo.addEventListener('keyup', checar);
+    campo.addEventListener('blur', () => $('caps-warning').classList.add('hidden'));
+  });
+
+  // Mostrar ou ocultar a senha
+  $('btn-toggle-pw').addEventListener('click', () => {
+    const campo = $('auth-password');
+    const mostrar = campo.type === 'password';
+    campo.type = mostrar ? 'text' : 'password';
+    $('btn-toggle-pw').textContent = mostrar ? 'Ocultar' : 'Mostrar';
+  });
+
   // Login / cadastro com e-mail e senha
   $('auth-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -134,17 +169,27 @@ export function initAuthUi({ onRefreshUser }) {
     const senha = $('auth-password').value;
     if (!email || !senha) return mostrarErro(ERROS['custom/missing']);
     if (!isValidEmail(email)) return mostrarErro(ERROS['auth/invalid-email']);
+    if (Date.now() < bloqueioAte) {
+      return mostrarErro(`Muitas tentativas incorretas. Aguarde ${Math.ceil((bloqueioAte - Date.now()) / 1000)} segundos.`);
+    }
 
     setBusy(true);
     try {
       if (modo === 'signin') {
         await signInWithEmailAndPassword(auth, email, senha);
+        falhas = 0;
+        lembrarEmail(email);
+        registrarHistorico('login', 'E-mail e senha', email);
       } else {
         if (senha !== $('auth-password2').value) throw { code: 'custom/mismatch' };
         const cred = await createUserWithEmailAndPassword(auth, email, senha);
         await sendEmailVerification(cred.user);
       }
     } catch (err) {
+      if (['auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/wrong-password'].includes(err?.code)) {
+        falhas++;
+        if (falhas >= 5) { bloqueioAte = Date.now() + 30000; falhas = 0; }
+      }
       if (!SILENCIOSOS.includes(err?.code)) mostrarErro(msgErro(err));
     } finally {
       setBusy(false);
@@ -158,7 +203,8 @@ export function initAuthUi({ onRefreshUser }) {
     mostrarErro('');
     setBusy(true);
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      const r = await signInWithPopup(auth, new GoogleAuthProvider());
+      registrarHistorico('login_google', 'Conta Google', r.user.email);
     } catch (err) {
       if (!SILENCIOSOS.includes(err?.code)) mostrarErro(msgErro(err));
     } finally {
@@ -249,13 +295,4 @@ export function limparFormularioLogin() {
   $('auth-password2').value = '';
   mostrarErro('');
   mostrarInfo('');
-}
-
-export function mostrarAvisoInatividade() {
-  let min = null;
-  try {
-    min = localStorage.getItem('triagem:desconectadoPorInatividade');
-    localStorage.removeItem('triagem:desconectadoPorInatividade');
-  } catch (e) { /* ignore */ }
-  if (min) mostrarInfo(`Você foi desconectado após ${min} minutos sem atividade. Entre novamente para continuar.`);
 }
