@@ -1,4 +1,4 @@
-import { auth, ADMIN_EMAIL } from './firebase-config.js';
+import { auth } from './firebase-config.js';
 import {
   onAuthStateChanged,
   signOut
@@ -7,7 +7,7 @@ import {
   $, showScreen, showToast, normalizeEmail, emailKey, refreshIcons
 } from './utils.js';
 import {
-  getAcesso, concederAcesso, listenPacientes, listenAcessos, listenSolicitacoes
+  getAcesso, listenPacientes, listenAcessos, listenSolicitacoes
 } from './db.js';
 import { initAuthUi, limparFormularioLogin } from './auth.js';
 import * as triagem from './triagem.js';
@@ -18,10 +18,6 @@ let runId = 0;
 
 const TAB_ATIVA = ['bg-white', 'text-slate-900', 'shadow-sm'];
 const TAB_INATIVA = ['text-slate-600', 'hover:text-slate-900'];
-
-function isSuperAdmin(email) {
-  return normalizeEmail(email) === normalizeEmail(ADMIN_EMAIL);
-}
 
 function stopListeners() {
   unsubs.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
@@ -38,31 +34,12 @@ function switchTab(tab) {
   refreshIcons();
 }
 
-// Descobre se o usuário logado tem acesso e qual perfil.
-async function resolveAccess(user) {
-  const email = normalizeEmail(user.email);
-  const key = emailKey(email);
-  const existente = await getAcesso(key);
-
-  if (isSuperAdmin(email)) {
-    if (!existente) {
-      // Registra o admin principal na lista para ele aparecer em Configurações.
-      await concederAcesso(
-        { email, nome: user.displayName || '', ramal: '', setor: '', papel: 'admin' },
-        email
-      );
-    }
-    return { papel: 'admin', nome: existente?.nome || user.displayName || '', superAdmin: true };
-  }
-  return existente ? { ...existente, superAdmin: false } : null;
-}
-
 function onDbError(err) {
   console.error(err);
   const negado = String(err?.code || err?.message || '').toLowerCase().includes('permission');
   showToast(
     negado
-      ? 'Sem permissão para acessar os dados. Verifique as regras do banco ou peça acesso ao administrador.'
+      ? 'Sem permissão para acessar os dados. Peça acesso ao administrador.'
       : 'Erro ao sincronizar dados com o servidor.',
     true
   );
@@ -77,6 +54,7 @@ function startApp(user, access) {
   $('tab-config').classList.toggle('hidden', !isAdmin);
 
   triagem.setUser(email);
+  triagem.setRole(isAdmin);
   unsubs.push(listenPacientes((lista) => triagem.setPatients(lista), onDbError));
 
   if (isAdmin) {
@@ -93,6 +71,7 @@ async function handleUser(user) {
   const myRun = ++runId;
   stopListeners();
   triagem.setPatients([]);
+  triagem.setRole(false);
   config.reset();
 
   if (!user) {
@@ -101,26 +80,29 @@ async function handleUser(user) {
     return;
   }
 
-  // E-mail/senha exige confirmação do e-mail (Google já vem verificado).
-  // Exceção: o admin principal (e-mail fictício, que não recebe mensagens).
-  if (!user.emailVerified && !isSuperAdmin(user.email)) {
+  showScreen('loading');
+
+  // Quem define o acesso e o perfil é o BANCO (nó /acessos), nunca o código do site.
+  // Se o usuário ainda não confirmou o e-mail, as regras bloqueiam a leitura (exceto contas
+  // marcadas como "isento" direto no console) e caímos na tela de verificação.
+  let access = null;
+  let erroLeitura = false;
+  try {
+    access = await getAcesso(emailKey(user.email));
+  } catch (err) {
+    erroLeitura = true;
+    console.error(err);
+  }
+  if (myRun !== runId) return;
+
+  if (!user.emailVerified && access?.isento !== true) {
     $('verify-email-text').textContent = user.email;
     showScreen('verify');
     return;
   }
 
-  showScreen('loading');
-  let access = null;
-  try {
-    access = await resolveAccess(user);
-  } catch (err) {
-    console.error(err);
-    if (myRun !== runId) return;
-    showToast('Não foi possível verificar seu acesso. Confira as regras do banco de dados.', true);
-  }
-  if (myRun !== runId) return; // outra execução mais recente assumiu
-
   if (!access) {
+    if (erroLeitura) showToast('Não foi possível verificar seu acesso. Tente novamente.', true);
     $('denied-email').textContent = user.email;
     showScreen('denied');
     return;
