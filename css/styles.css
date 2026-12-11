@@ -1,7 +1,30 @@
+/* Paletas: valores RGB usados pelo Tailwind (teal = cor principal, ouro = destaque) */
+:root {
+  --t50: 250 245 238; --t100: 241 228 209; --t200: 226 201 163; --t300: 205 166 112; --t400: 176 128 74;
+  --t500: 143 97 55; --t600: 117 76 42; --t700: 94 60 34; --t800: 74 47 27; --t900: 58 36 21;
+  --o300: 247 208 84; --o400: 242 189 29; --o500: 217 165 12;
+  --bg: 246 242 234;
+}
+html[data-paleta="petroleo"] {
+  --t50: 238 245 246; --t100: 217 233 236; --t200: 180 211 217; --t300: 134 182 191; --t400: 84 150 163;
+  --t500: 51 123 137; --t600: 33 102 118; --t700: 26 82 96; --t800: 22 66 77; --t900: 16 51 60;
+  --bg: 243 244 241;
+}
+html[data-paleta="azul"] {
+  --t50: 238 243 251; --t100: 214 225 245; --t200: 172 192 232; --t300: 122 150 211; --t400: 78 109 180;
+  --t500: 49 80 150; --t600: 35 62 124; --t700: 29 51 100; --t800: 24 41 80; --t900: 19 32 64;
+  --bg: 243 245 248;
+}
+html[data-paleta="grafite"] {
+  --t50: 245 245 244; --t100: 232 232 230; --t200: 208 208 204; --t300: 170 170 165; --t400: 128 128 122;
+  --t500: 98 98 92; --t600: 74 74 69; --t700: 58 58 54; --t800: 44 44 41; --t900: 31 31 29;
+  --bg: 245 245 243;
+}
+
 body {
   font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background-color: #f3f4f1;
-  color: #1c2a2f;
+  background-color: rgb(var(--bg));
+  color: #2a2118;
 }
 
 .line-clamp-2 {
@@ -11,28 +34,48 @@ body {
   overflow: hidden;
 }
 
-/* Barras de rolagem discretas */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #eceee9; }
-::-webkit-scrollbar-thumb { background: #bfc5bd; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #99a198; }
+::-webkit-scrollbar-track { background: rgb(var(--t50)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--t200)); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--t300)); }
 
-/* Carregamento */
 .spinner {
-  width: 36px;
-  height: 36px;
-  border: 3px solid #d9e0dc;
-  border-top-color: #216676;
+  width: 36px; height: 36px;
+  border: 3px solid rgb(var(--t100));
+  border-top-color: rgb(var(--t600));
   border-radius: 9999px;
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Foco visível para navegação por teclado */
-:focus-visible { outline: 2px solid #337b89; outline-offset: 2px; }
+:focus-visible { outline: 2px solid rgb(var(--o400)); outline-offset: 2px; }
 
-/* Densidade compacta das tabelas (Configurações > Exibição) */
+/* Barra de guias: horizontal (topo) ou lateral (esquerda) */
+.tab-btn { color: rgb(var(--t200)); border-bottom: 2px solid transparent; padding: .625rem .875rem;
+  align-items: center; gap: .375rem; font-size: .875rem; font-weight: 500; white-space: nowrap; transition: color .15s; }
+.tab-btn:not(.hidden) { display: inline-flex; }
+.tab-btn:hover { color: #fff; }
+.tab-btn[aria-current="page"] { color: rgb(var(--o300)); border-bottom-color: rgb(var(--o400)); }
+.nav-lateral { flex-direction: column; margin-top: 0; overflow: visible; }
+.nav-lateral .tab-btn { width: 100%; border-bottom: 0; border-left: 3px solid transparent; padding: .7rem 1rem; }
+.nav-lateral .tab-btn[aria-current="page"] { border-left-color: rgb(var(--o400)); background: rgb(255 255 255 / .07); }
+
 .compacto tbody td { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+
+/* Tema escuro */
+html.escuro { color-scheme: dark; --bg: 29 23 18; }
+html.escuro body { color: #f3eadf; }
+html.escuro .bg-white { background-color: #2a211a; }
+html.escuro .bg-slate-50, html.escuro .bg-slate-100, html.escuro [class*="bg-slate-50/"] { background-color: #33291f; }
+html.escuro .bg-teal-50 { background-color: #2a211a; }
+html.escuro .border-slate-100, html.escuro .border-slate-200, html.escuro .border-slate-300 { border-color: #4a3c2e; }
+html.escuro .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #3d3226; }
+html.escuro .text-slate-900, html.escuro .text-slate-800 { color: #f3eadf; }
+html.escuro .text-slate-700, html.escuro .text-slate-600 { color: #dccfbd; }
+html.escuro .text-slate-500, html.escuro .text-slate-400 { color: #a99b89; }
+html.escuro .text-teal-700, html.escuro .text-teal-800 { color: rgb(var(--t300)); }
+html.escuro input, html.escuro select, html.escuro textarea { background-color: #2a211a; color: #f3eadf; }
+html.escuro .hover\:bg-slate-50:hover, html.escuro .hover\:bg-slate-100:hover { background-color: #33291f; }
 
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 2s; }
