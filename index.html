@@ -6,10 +6,14 @@
   <title>Triagem Clínica — Classificação de Risco (Protocolo de Manchester)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
+    const v = (n) => `rgb(var(--${n}) / <alpha-value>)`;
     tailwind.config = {
       theme: { extend: {
         fontFamily: { sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'] },
-        colors: { teal: { 50:'#eef5f6',100:'#d9e9ec',200:'#b4d3d9',300:'#86b6bf',400:'#5496a3',500:'#337b89',600:'#216676',700:'#1a5260',800:'#16424d',900:'#10333c' } }
+        colors: {
+          teal: Object.fromEntries([50,100,200,300,400,500,600,700,800,900].map((k) => [k, v('t' + k)])),
+          ouro: { 300: v('o300'), 400: v('o400'), 500: v('o500') }
+        }
       } }
     };
   </script>
@@ -17,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="min-h-screen antialiased">
@@ -29,24 +34,13 @@
   <!-- ===================== TELA: LOGIN ===================== -->
   <div id="auth-screen" class="hidden">
    <div class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-    <aside class="hidden lg:flex flex-col justify-between bg-teal-900 text-white p-12">
-      <div class="flex items-center gap-2.5 text-teal-100"><i data-lucide="heart-pulse" class="w-6 h-6"></i><span class="text-sm font-medium">Triagem Clínica</span></div>
-      <div class="space-y-8 max-w-md">
-        <h2 class="text-3xl font-semibold leading-tight">Classificação de risco e registro do atendimento, num só lugar.</h2>
-        <ul class="divide-y divide-white/10 border-y border-white/10 text-sm">
-          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span><span class="w-20 font-medium">Vermelho</span><span class="flex-1 text-teal-200">Emergência</span><span class="tabular-nums text-teal-100">imediato</span></li>
-          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span><span class="w-20 font-medium">Laranja</span><span class="flex-1 text-teal-200">Muito urgente</span><span class="tabular-nums text-teal-100">10 min</span></li>
-          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-20 font-medium">Amarelo</span><span class="flex-1 text-teal-200">Urgente</span><span class="tabular-nums text-teal-100">60 min</span></li>
-          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span class="w-20 font-medium">Verde</span><span class="flex-1 text-teal-200">Pouco urgente</span><span class="tabular-nums text-teal-100">120 min</span></li>
-          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span class="w-20 font-medium">Azul</span><span class="flex-1 text-teal-200">Não urgente</span><span class="tabular-nums text-teal-100">240 min</span></li>
-        </ul>
-      </div>
-      <p class="text-xs text-teal-300">Protocolo de Manchester</p>
+    <aside class="hidden lg:flex items-center justify-center bg-teal-50 border-r border-teal-100 p-10">
+      <img src="favicon.png" alt="Triagem Clínica" class="w-full max-w-xl scale-110 object-contain" />
     </aside>
     <div class="flex items-center justify-center p-4 sm:p-8">
     <div class="w-full max-w-sm space-y-4">
       <div class="flex items-center gap-3">
-        <i data-lucide="heart-pulse" class="w-7 h-7 text-teal-700 lg:hidden"></i>
+        <img src="favicon.png" alt="Logo" class="h-12 w-12 object-contain lg:hidden" />
         <div>
           <h1 class="text-lg font-semibold text-slate-900">Triagem Clínica</h1>
           <p id="auth-subtitle" class="text-xs text-slate-500">Entre para acessar o sistema</p>
@@ -64,14 +58,21 @@
         </div>
         <div>
           <label for="auth-password" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
-          <input id="auth-password" type="password" autocomplete="current-password" required placeholder="••••••••"
-            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <div class="relative">
+            <input id="auth-password" type="password" autocomplete="current-password" required placeholder="••••••••"
+              class="w-full pl-3 pr-20 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button id="btn-toggle-pw" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-medium text-teal-700 hover:text-teal-900">Mostrar</button>
+          </div>
+          <p id="caps-warning" class="hidden mt-1 text-xs text-amber-700">Caps Lock ativado</p>
         </div>
         <div id="auth-confirm-wrap" class="hidden">
           <label for="auth-password2" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar senha</label>
           <input id="auth-password2" type="password" autocomplete="new-password" placeholder="••••••••"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input id="auth-remember" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" /> Lembrar meu e-mail neste computador
+        </label>
         <button id="auth-submit" type="submit"
           class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 active:bg-teal-800 transition-colors disabled:opacity-60">
           Entrar
@@ -148,6 +149,43 @@
     </div>
   </div>
 
+  <!-- ===================== TELA: CONTINUAR SESSÃO ===================== -->
+  <div id="resume-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-center">
+      <img src="favicon.png" alt="" class="h-16 mx-auto object-contain" />
+      <h2 class="text-base font-semibold text-slate-900">Continuar sessão?</h2>
+      <p class="text-sm text-slate-600">Você já estava conectado como <strong id="resume-email" class="text-slate-900"></strong>. Deseja continuar de onde parou?</p>
+      <div class="space-y-2">
+        <button id="btn-resume-yes" type="button" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Sim, continuar</button>
+        <button id="btn-resume-no" type="button" class="w-full px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">Não, voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA: SESSÃO ENCERRADA ===================== -->
+  <div id="idle-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-center">
+      <img src="favicon.png" alt="" class="h-16 mx-auto object-contain" />
+      <h2 class="text-base font-semibold text-slate-900">Sessão encerrada por inatividade</h2>
+      <p class="text-sm text-slate-600">Ficamos <strong id="idle-screen-min">6</strong> minutos sem perceber atividade e, por segurança, desconectamos você. O que já estava salvo continua guardado.</p>
+      <button id="btn-idle-relogin" type="button" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Entrar novamente</button>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: CONFIRMAR SENHA ===================== -->
+  <div id="pwd-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pwd-title">
+    <form id="pwd-form" class="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-sm p-5 space-y-3">
+      <h3 id="pwd-title" class="text-base font-semibold text-slate-900">Confirme sua senha</h3>
+      <p id="pwd-texto" class="text-sm text-slate-600"></p>
+      <input id="pwd-input" type="password" autocomplete="current-password" placeholder="Senha" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      <p id="pwd-erro" class="hidden text-xs text-red-700"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-pwd-cancel" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Cancelar</button>
+        <button id="btn-pwd-ok" type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 disabled:opacity-60">Confirmar</button>
+      </div>
+    </form>
+  </div>
+
   <!-- ===================== APLICAÇÃO ===================== -->
   <div id="app-root" class="hidden min-h-screen flex flex-col">
 
@@ -155,7 +193,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <div class="flex items-center justify-between gap-3 pt-3">
           <div class="flex items-center gap-3 min-w-0">
-            <i data-lucide="heart-pulse" class="w-6 h-6 text-teal-200 shrink-0"></i>
+            <img src="favicon.png" alt="Logo" class="h-10 w-10 shrink-0 rounded-md bg-white/90 p-0.5 object-contain" />
             <div class="min-w-0">
               <h1 class="text-base font-semibold truncate">Triagem Clínica</h1>
               <p class="text-xs text-teal-200 truncate hidden sm:block">Classificação de risco, atendimento e desfecho</p>
@@ -172,14 +210,18 @@
             </button>
           </div>
         </div>
-        <nav class="flex gap-1 mt-2 overflow-x-auto" aria-label="Navegação principal">
-          <button id="tab-triagem" data-tab="triagem" type="button" class="px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="clipboard-list" class="w-4 h-4"></i>Triagem</button>
-          <button id="tab-indicadores" data-tab="indicadores" type="button" class="px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Indicadores</button>
-          <button id="tab-protocolo" data-tab="protocolo" type="button" class="px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="book-open" class="w-4 h-4"></i>Protocolo</button>
-          <button id="tab-config" data-tab="config" type="button" class="hidden px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="settings" class="w-4 h-4"></i>Configurações<span id="tab-config-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold items-center justify-center">0</span></button>
-        </nav>
+        <div id="nav-top"><nav id="main-nav" class="flex gap-1 mt-2 overflow-x-auto" aria-label="Navegação principal">
+          <button id="tab-triagem" data-tab="triagem" type="button" class="tab-btn"><i data-lucide="clipboard-list" class="w-4 h-4"></i>Triagem</button>
+          <button id="tab-indicadores" data-tab="indicadores" type="button" class="tab-btn"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Indicadores</button>
+          <button id="tab-protocolo" data-tab="protocolo" type="button" class="tab-btn"><i data-lucide="book-open" class="w-4 h-4"></i>Protocolo</button>
+          <button id="tab-config" data-tab="config" type="button" class="tab-btn"><i data-lucide="settings" class="w-4 h-4"></i>Configurações<span id="tab-config-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-ouro-400 text-teal-900 text-[10px] font-bold items-center justify-center">0</span></button>
+        </nav></div>
       </div>
     </header>
+
+    <div class="flex-1 flex min-w-0">
+      <aside id="nav-side" class="hidden w-52 shrink-0 bg-teal-800 py-3"></aside>
+      <div class="flex-1 min-w-0 flex flex-col">
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
 
@@ -362,10 +404,11 @@
       <div id="view-config" class="hidden">
         <div class="grid grid-cols-1 md:grid-cols-[12rem_minmax(0,1fr)] gap-6">
           <nav class="flex md:flex-col gap-1 overflow-x-auto md:self-start" aria-label="Seções de configuração">
-            <button type="button" data-cfg="acessos" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="users" class="w-4 h-4"></i>Acessos</button>
-            <button type="button" data-cfg="seguranca" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="shield-check" class="w-4 h-4"></i>Segurança</button>
-            <button type="button" data-cfg="exibicao" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Exibição</button>
-            <button type="button" data-cfg="dados" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="database" class="w-4 h-4"></i>Dados</button>
+            <button type="button" data-cfg="aparencia" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="palette" class="w-4 h-4"></i>Aparência</button>
+            <button type="button" data-cfg="acessos" data-admin class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="users" class="w-4 h-4"></i>Acessos</button>
+            <button type="button" data-cfg="seguranca" data-admin class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="shield-check" class="w-4 h-4"></i>Segurança</button>
+            <button type="button" data-cfg="historico" data-admin class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="history" class="w-4 h-4"></i>Histórico</button>
+            <button type="button" data-cfg="dados" data-admin class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="database" class="w-4 h-4"></i>Dados e sistema</button>
           </nav>
           <div class="min-w-0">
         <div id="cfg-acessos" class="space-y-5">
@@ -445,52 +488,86 @@
         </section>
         </div>
 
+        <div id="cfg-aparencia" class="space-y-5">
+          <section class="bg-white border border-slate-200 rounded-lg">
+            <div class="px-4 py-3 border-b border-slate-100"><h2 class="text-sm font-semibold text-slate-800">Aparência</h2>
+              <p class="text-xs text-slate-500 mt-0.5">As mudanças valem na hora e ficam salvas só neste navegador.</p></div>
+            <div class="p-4 space-y-5">
+              <div>
+                <span class="block text-xs font-semibold text-slate-700 mb-2">Cores do site</span>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-paleta="marrom" class="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"><span class="flex"><span class="w-4 h-4 rounded-l" style="background:#754c2a"></span><span class="w-4 h-4 rounded-r" style="background:#f2bd1d"></span></span>Marrom e amarelo</button>
+                  <button type="button" data-paleta="petroleo" class="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"><span class="flex"><span class="w-4 h-4 rounded-l" style="background:#216676"></span><span class="w-4 h-4 rounded-r" style="background:#f2bd1d"></span></span>Verde-petróleo</button>
+                  <button type="button" data-paleta="azul" class="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"><span class="flex"><span class="w-4 h-4 rounded-l" style="background:#233e7c"></span><span class="w-4 h-4 rounded-r" style="background:#f2bd1d"></span></span>Azul</button>
+                  <button type="button" data-paleta="grafite" class="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"><span class="flex"><span class="w-4 h-4 rounded-l" style="background:#4a4a45"></span><span class="w-4 h-4 rounded-r" style="background:#f2bd1d"></span></span>Grafite</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div><label for="pref-tema" class="block text-xs font-semibold text-slate-700 mb-1">Tema</label><select id="pref-tema" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="claro">Claro</option><option value="escuro">Escuro</option></select></div>
+                <div><label for="pref-barra" class="block text-xs font-semibold text-slate-700 mb-1">Posição da barra de guias</label><select id="pref-barra" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="superior">Superior (horizontal)</option><option value="lateral">Lateral (à esquerda)</option></select></div>
+                <div><label for="pref-densidade" class="block text-xs font-semibold text-slate-700 mb-1">Densidade das tabelas</label><select id="pref-densidade" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="confortavel">Confortável</option><option value="compacta">Compacta</option></select></div>
+                <div><label for="pref-ordenacao" class="block text-xs font-semibold text-slate-700 mb-1">Ordenação inicial dos pacientes</label><select id="pref-ordenacao" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="priority">Maior gravidade</option><option value="recent">Mais recentes</option><option value="name">Nome (A-Z)</option></select></div>
+              </div>
+              <div class="space-y-2">
+                <span class="block text-xs font-semibold text-slate-700">Guias visíveis</span>
+                <div class="flex flex-wrap gap-x-6 gap-y-2"><label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="pref-guia-indicadores" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />Indicadores</label><label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="pref-guia-protocolo" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />Protocolo</label></div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="pref-resumo" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />Abrir a Triagem com o resumo mensal recolhido</label>
+            </div>
+          </section>
+        </div>
+
         <div id="cfg-seguranca" class="hidden space-y-5">
           <section class="bg-white border border-slate-200 rounded-lg">
-            <div class="px-4 py-3 border-b border-slate-100">
-              <h2 class="text-sm font-semibold text-slate-800">Desconexão por inatividade</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Vale para todos os usuários. Quem ficar sem usar o sistema pelo tempo definido é desconectado.</p>
-            </div>
-            <form id="cfg-form" class="p-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
-              <div><label for="cfg-idle" class="block text-xs font-semibold text-slate-700 mb-1">Desconectar após</label>
-              <select id="cfg-idle" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="3">3 minutos</option><option value="6">6 minutos (padrão)</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></div>
-              <div><label for="cfg-aviso" class="block text-xs font-semibold text-slate-700 mb-1">Avisar com antecedência de</label>
-              <select id="cfg-aviso" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">1 minuto</option></select></div>
-              <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Salvar</button>
+            <div class="px-4 py-3 border-b border-slate-100"><h2 class="text-sm font-semibold text-slate-800">Sessão e confirmações</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Vale para todos os usuários.</p></div>
+            <form id="cfg-form" class="p-4 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label for="cfg-idle" class="block text-xs font-semibold text-slate-700 mb-1">Desconectar após</label><select id="cfg-idle" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="3">3 minutos</option><option value="6">6 minutos (padrão)</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></div>
+                <div><label for="cfg-aviso" class="block text-xs font-semibold text-slate-700 mb-1">Avisar com antecedência de</label><select id="cfg-aviso" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="30">30 segundos</option><option value="60">1 minuto (padrão)</option><option value="120">2 minutos</option></select></div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer"><input id="cfg-exigir-senha" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />Pedir a senha ao excluir paciente, remover acesso, importar backup ou apagar histórico</label>
+              <div><button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Salvar</button></div>
             </form>
           </section>
         </div>
 
-        <div id="cfg-exibicao" class="hidden space-y-5">
-          <section class="bg-white border border-slate-200 rounded-lg">
-            <div class="px-4 py-3 border-b border-slate-100">
-              <h2 class="text-sm font-semibold text-slate-800">Exibição neste computador</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Estas opções ficam salvas só neste navegador e não afetam outros usuários.</p>
+        <div id="cfg-historico" class="hidden space-y-5">
+          <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+              <div class="flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-teal-600"></i>
+                <h2 class="text-sm font-semibold text-slate-800">Histórico de atividades</h2>
+                <span id="hist-count" class="text-[11px] font-semibold text-slate-600 bg-slate-100 rounded-full px-2 py-0.5">0</span></div>
+              <div class="flex items-center gap-2">
+                <select id="hist-filtro" aria-label="Filtrar ações" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+                <button id="btn-hist-clear" type="button" class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100">Limpar</button>
+              </div>
             </div>
-            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div><label for="pref-densidade" class="block text-xs font-semibold text-slate-700 mb-1">Densidade das tabelas</label>
-              <select id="pref-densidade" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="confortavel">Confortável</option><option value="compacta">Compacta</option></select></div>
-              <div><label for="pref-ordenacao" class="block text-xs font-semibold text-slate-700 mb-1">Ordenação inicial dos pacientes</label>
-              <select id="pref-ordenacao" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="priority">Maior gravidade</option><option value="recent">Mais recentes</option><option value="name">Nome (A-Z)</option></select></div>
-              <label class="sm:col-span-2 inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-                <input id="pref-resumo" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
-                Abrir a Triagem com o resumo mensal recolhido
-              </label>
+            <div class="overflow-x-auto max-h-[28rem] overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="bg-slate-50/50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                  <th class="py-2.5 px-4">Data e hora</th><th class="py-2.5 px-3">Usuário</th><th class="py-2.5 px-3">Ação</th><th class="py-2.5 px-3">Detalhes</th></tr></thead>
+                <tbody id="hist-list" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </section>
         </div>
 
         <div id="cfg-dados" class="hidden space-y-5">
           <section class="bg-white border border-slate-200 rounded-lg">
-            <div class="px-4 py-3 border-b border-slate-100">
-              <h2 class="text-sm font-semibold text-slate-800">Cópia de segurança</h2>
+            <div class="px-4 py-3 border-b border-slate-100"><h2 class="text-sm font-semibold text-slate-800">Cópia de segurança</h2></div>
+            <div class="p-4 space-y-3">
+              <p class="text-sm text-slate-600">O sistema tem <strong id="backup-count" class="tabular-nums">0</strong> registros de pacientes. Baixe uma cópia em JSON ou restaure a partir de um arquivo.</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-backup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"><i data-lucide="download" class="w-4 h-4 text-slate-500"></i>Baixar backup</button>
+                <button id="btn-import" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"><i data-lucide="upload" class="w-4 h-4 text-slate-500"></i>Importar backup</button>
+                <input id="file-import" type="file" accept="application/json,.json" class="hidden" />
+              </div>
             </div>
-            <div class="p-4 flex flex-wrap items-center justify-between gap-3">
-              <p class="text-sm text-slate-600">Baixe os <strong id="backup-count" class="tabular-nums">0</strong> registros de pacientes em um arquivo JSON. Guarde o arquivo em local protegido.</p>
-              <button id="btn-backup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
-                <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>Baixar backup
-              </button>
-            </div>
+          </section>
+          <section class="bg-white border border-slate-200 rounded-lg">
+            <div class="px-4 py-3 border-b border-slate-100"><h2 class="text-sm font-semibold text-slate-800">Status do sistema</h2></div>
+            <dl class="p-4 text-sm"><div class="flex items-center justify-between"><dt class="text-slate-600">Conexão com o banco</dt><dd id="cfg-conn" class="font-medium text-slate-900">Conectando...</dd></div></dl>
           </section>
         </div>
       </div>
@@ -499,8 +576,11 @@
     </main>
 
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left text-xs text-slate-400">
-      Triagem Clínica &bull; Os dados são sincronizados em tempo real
+      Triagem Clínica &bull; Dados sincronizados em tempo real &bull;
+      <span class="inline-flex items-center gap-1"><span id="conn-dot" class="w-2 h-2 rounded-full bg-slate-300"></span><span id="conn-text">Conectando...</span></span>
     </footer>
+      </div>
+    </div>
   </div>
 
   <!-- ===================== MODAL: PACIENTE ===================== -->
@@ -719,12 +799,13 @@
       <div class="flex items-start gap-3">
         <i data-lucide="timer" class="w-5 h-5 text-amber-600 mt-0.5 shrink-0"></i>
         <div>
-          <h3 id="idle-title" class="text-base font-semibold text-slate-900">Sua sessão vai expirar</h3>
-          <p class="text-sm text-slate-600 mt-1">Você está sem atividade. Por segurança, será desconectado em <strong id="idle-count" class="tabular-nums">30</strong> segundos.</p>
+          <h3 id="idle-title" class="text-base font-semibold text-slate-900">Você ainda está aí?</h3>
+          <p class="text-sm text-slate-600 mt-1">Sua sessão expira em <strong id="idle-count" class="tabular-nums">60</strong> segundos por falta de atividade.</p>
         </div>
       </div>
-      <div class="flex justify-end">
-        <button id="btn-idle-stay" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Continuar conectado</button>
+      <div class="flex justify-end gap-2">
+        <button id="btn-idle-exit" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Sair agora</button>
+        <button id="btn-idle-stay" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700">Sim, continuar</button>
       </div>
     </div>
   </div>
