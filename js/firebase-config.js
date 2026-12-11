@@ -13,10 +13,6 @@ const firebaseConfig = {
   appId: "1:715161503003:web:440b6c444fc52ee13fffbe"
 };
 
-// ⚠️ TROQUE pelo e-mail do administrador principal (em minúsculas).
-// Use o MESMO e-mail no arquivo database.rules.json (troque todas as ocorrências de admin@exemplo.com).
-export const ADMIN_EMAIL = "admin@exemplo.com";
-
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 auth.languageCode = "pt-BR";
