@@ -1,7 +1,7 @@
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: #f3f4f1;
+  color: #1c2a2f;
 }
 
 .line-clamp-2 {
@@ -11,33 +11,30 @@ body {
   overflow: hidden;
 }
 
-/* Scrollbar discreta */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
+/* Barras de rolagem discretas */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #eceee9; }
+::-webkit-scrollbar-thumb { background: #bfc5bd; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #99a198; }
 
-/* Spinner de carregamento */
+/* Carregamento */
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid #e2e8f0;
-  border-top-color: #0d9488;
+  border: 3px solid #d9e0dc;
+  border-top-color: #216676;
   border-radius: 9999px;
   animation: spin 0.8s linear infinite;
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Foco visível para navegação por teclado */
+:focus-visible { outline: 2px solid #337b89; outline-offset: 2px; }
+
+/* Densidade compacta das tabelas (Configurações > Exibição) */
+.compacto tbody td { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
+  * { transition: none !important; }
 }
