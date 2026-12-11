@@ -197,7 +197,7 @@ function renderKpis() {
   const allActive = activeColorFilter === 'ALL';
 
   let html = `
-    <button type="button" data-color="ALL" class="text-left p-3 rounded-xl border transition-all ${allActive ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'}">
+    <button type="button" data-color="ALL" class="text-left p-3 rounded-lg border transition-all ${allActive ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'}">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold ${allActive ? 'text-slate-300' : 'text-slate-500'}">Todos</span>
         <span class="w-2.5 h-2.5 rounded-full ${allActive ? 'bg-teal-400' : 'bg-slate-300'}"></span>
@@ -210,7 +210,7 @@ function renderKpis() {
     const meta = TRIAGE_META[color];
     const isActive = activeColorFilter === color;
     html += `
-      <button type="button" data-color="${color}" class="text-left p-3 rounded-xl border transition-all ${isActive ? `ring-2 ${meta.cardRing} border-transparent shadow-sm` : 'bg-white border-slate-200 hover:bg-slate-50'}">
+      <button type="button" data-color="${color}" class="text-left p-3 rounded-lg border transition-all ${isActive ? `ring-2 ${meta.cardRing} border-transparent` : 'bg-white border-slate-200 hover:bg-slate-50'}">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-700">${meta.label}</span>
           <span class="w-3 h-3 rounded-full ${meta.dot}"></span>
@@ -316,7 +316,7 @@ function renderTableAndCards() {
     const medYes = p.givenMedication === 'Sim';
 
     return `
-      <article class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm ${meta.borderLeft} space-y-3">
+      <article class="bg-white border border-slate-200 rounded-lg p-4 ${meta.borderLeft} space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
