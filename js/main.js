@@ -102,7 +102,8 @@ async function handleUser(user) {
   }
 
   // E-mail/senha exige confirmação do e-mail (Google já vem verificado).
-  if (!user.emailVerified) {
+  // Exceção: o admin principal (e-mail fictício, que não recebe mensagens).
+  if (!user.emailVerified && !isSuperAdmin(user.email)) {
     $('verify-email-text').textContent = user.email;
     showScreen('verify');
     return;
