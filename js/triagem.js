@@ -57,6 +57,7 @@ const OUTCOME_BADGES = {
 // ---------- Estado ----------
 let patients = [];
 let userEmail = '';
+let isAdmin = false;
 let activeMonthFilter = 'ALL';
 let activeColorFilter = 'ALL';
 let activeSpecialtyFilter = 'ALL';
@@ -71,6 +72,11 @@ let el = {};
 
 export function setUser(email) {
   userEmail = email;
+}
+
+export function setRole(admin) {
+  isAdmin = !!admin;
+  renderAll();
 }
 
 export function setPatients(list) {
@@ -295,9 +301,9 @@ function renderTableAndCards() {
             <button type="button" data-action="edit" data-id="${escapeHtml(p.id)}" class="p-1.5 text-slate-500 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors" title="Editar">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
-            <button type="button" data-action="delete" data-id="${escapeHtml(p.id)}" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Excluir">
+            ${isAdmin ? `<button type="button" data-action="delete" data-id="${escapeHtml(p.id)}" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Excluir">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+            </button>` : ''}
           </div>
         </td>
       </tr>`;
@@ -328,9 +334,9 @@ function renderTableAndCards() {
             <button type="button" data-action="edit" data-id="${escapeHtml(p.id)}" class="p-1.5 text-slate-500 hover:text-teal-700 hover:bg-teal-50 rounded-lg" aria-label="Editar">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
-            <button type="button" data-action="delete" data-id="${escapeHtml(p.id)}" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg" aria-label="Excluir">
+            ${isAdmin ? `<button type="button" data-action="delete" data-id="${escapeHtml(p.id)}" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg" aria-label="Excluir">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+            </button>` : ''}
           </div>
         </div>
 
