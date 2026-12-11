@@ -2,7 +2,8 @@ import {
   $, escapeHtml, emailKey, normalizeEmail, isValidEmail,
   showToast, refreshIcons, formatDateTime
 } from './utils.js';
-import { concederAcesso, recusarSolicitacao, removerAcesso, alterarPapel } from './db.js';
+import { concederAcesso, recusarSolicitacao, removerAcesso, alterarPapel, salvarConfig } from './db.js';
+import { carregarPrefs, salvarPrefs, aplicarPrefs } from './preferencias.js';
 
 let acessos = {};
 let solicitacoes = {};
@@ -201,6 +202,73 @@ async function handleAddAccess(e) {
   }
 }
 
+/* ------------------------ Segurança, exibição, dados ------------------------ */
+
+let pacientes = [];
+
+export function setPatients(list) {
+  pacientes = list || [];
+  $('backup-count').textContent = pacientes.length;
+}
+
+export function setConfig(cfg) {
+  $('cfg-idle').value = String(cfg.inatividadeMin || 6);
+  $('cfg-aviso').value = String(cfg.avisoSeg || 30);
+}
+
+async function salvarSeguranca(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    await salvarConfig({
+      inatividadeMin: Number($('cfg-idle').value),
+      avisoSeg: Number($('cfg-aviso').value)
+    });
+    showToast('Configurações de segurança salvas.');
+  } catch (err) {
+    console.error(err);
+    showToast('Não foi possível salvar. Confira as regras do banco para o nó "configuracoes".', true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function salvarExibicao() {
+  salvarPrefs({
+    densidade: $('pref-densidade').value,
+    ordenacao: $('pref-ordenacao').value,
+    ocultarResumo: $('pref-resumo').checked
+  });
+  aplicarPrefs();
+}
+
+function baixarBackup() {
+  const dados = { geradoEm: new Date().toISOString(), total: pacientes.length, pacientes };
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `triagem_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Backup baixado.');
+}
+
+const NAV_ATIVO = ['bg-white', 'border-slate-200', 'text-slate-900', 'font-semibold'];
+const NAV_INATIVO = ['border-transparent', 'text-slate-600', 'hover:bg-white/60'];
+
+function abrirSecao(nome) {
+  document.querySelectorAll('[data-cfg]').forEach((btn) => {
+    const ativo = btn.dataset.cfg === nome;
+    $(`cfg-${btn.dataset.cfg}`).classList.toggle('hidden', !ativo);
+    NAV_ATIVO.forEach((c) => btn.classList.toggle(c, ativo));
+    NAV_INATIVO.forEach((c) => btn.classList.toggle(c, !ativo));
+  });
+}
+
 /* -------------------------------- Init -------------------------------- */
 
 export function init() {
@@ -208,4 +276,20 @@ export function init() {
   $('acessos-list').addEventListener('click', handleAcessoClick);
   $('acessos-list').addEventListener('change', handleAcessoChange);
   $('access-form').addEventListener('submit', handleAddAccess);
+
+  document.querySelectorAll('[data-cfg]').forEach((btn) => {
+    btn.addEventListener('click', () => abrirSecao(btn.dataset.cfg));
+  });
+  $('cfg-form').addEventListener('submit', salvarSeguranca);
+  $('btn-backup').addEventListener('click', baixarBackup);
+
+  const p = carregarPrefs();
+  $('pref-densidade').value = p.densidade;
+  $('pref-ordenacao').value = p.ordenacao;
+  $('pref-resumo').checked = p.ocultarResumo;
+  ['pref-densidade', 'pref-ordenacao', 'pref-resumo'].forEach((id) => {
+    $(id).addEventListener('change', salvarExibicao);
+  });
+
+  abrirSecao('acessos');
 }
