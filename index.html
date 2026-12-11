@@ -5,10 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Triagem Clínica — Classificação de Risco (Protocolo de Manchester)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'] },
+        colors: { teal: { 50:'#eef5f6',100:'#d9e9ec',200:'#b4d3d9',300:'#86b6bf',400:'#5496a3',500:'#337b89',600:'#216676',700:'#1a5260',800:'#16424d',900:'#10333c' } }
+      } }
+    };
+  </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="min-h-screen antialiased">
@@ -19,14 +27,28 @@
   </div>
 
   <!-- ===================== TELA: LOGIN ===================== -->
-  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4">
+  <div id="auth-screen" class="hidden">
+   <div class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+    <aside class="hidden lg:flex flex-col justify-between bg-teal-900 text-white p-12">
+      <div class="flex items-center gap-2.5 text-teal-100"><i data-lucide="heart-pulse" class="w-6 h-6"></i><span class="text-sm font-medium">Triagem Clínica</span></div>
+      <div class="space-y-8 max-w-md">
+        <h2 class="text-3xl font-semibold leading-tight">Classificação de risco e registro do atendimento, num só lugar.</h2>
+        <ul class="divide-y divide-white/10 border-y border-white/10 text-sm">
+          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span><span class="w-20 font-medium">Vermelho</span><span class="flex-1 text-teal-200">Emergência</span><span class="tabular-nums text-teal-100">imediato</span></li>
+          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span><span class="w-20 font-medium">Laranja</span><span class="flex-1 text-teal-200">Muito urgente</span><span class="tabular-nums text-teal-100">10 min</span></li>
+          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-20 font-medium">Amarelo</span><span class="flex-1 text-teal-200">Urgente</span><span class="tabular-nums text-teal-100">60 min</span></li>
+          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span class="w-20 font-medium">Verde</span><span class="flex-1 text-teal-200">Pouco urgente</span><span class="tabular-nums text-teal-100">120 min</span></li>
+          <li class="flex items-center gap-3 py-2.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span class="w-20 font-medium">Azul</span><span class="flex-1 text-teal-200">Não urgente</span><span class="tabular-nums text-teal-100">240 min</span></li>
+        </ul>
+      </div>
+      <p class="text-xs text-teal-300">Protocolo de Manchester</p>
+    </aside>
+    <div class="flex items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-sm space-y-4">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="activity" class="w-5 h-5"></i>
-        </div>
+        <i data-lucide="heart-pulse" class="w-7 h-7 text-teal-700 lg:hidden"></i>
         <div>
-          <h1 class="text-lg font-bold text-slate-900">Triagem de Pacientes</h1>
+          <h1 class="text-lg font-semibold text-slate-900">Triagem Clínica</h1>
           <p id="auth-subtitle" class="text-xs text-slate-500">Entre para acessar o sistema</p>
         </div>
       </div>
@@ -51,7 +73,7 @@
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
         <button id="auth-submit" type="submit"
-          class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 active:bg-teal-800 shadow-sm transition-colors disabled:opacity-60">
+          class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 active:bg-teal-800 transition-colors disabled:opacity-60">
           Entrar
         </button>
         <div class="flex items-center justify-between text-xs">
@@ -82,11 +104,13 @@
       </button>
       <p class="text-[11px] text-slate-400 text-center">O acesso só é liberado após aprovação de um administrador.</p>
     </div>
+    </div>
+   </div>
   </div>
 
   <!-- ===================== TELA: VERIFICAR E-MAIL ===================== -->
   <div id="verify-screen" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4 text-center">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-center">
       <div class="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center mx-auto">
         <i data-lucide="mail-check" class="w-6 h-6"></i>
       </div>
@@ -107,7 +131,7 @@
 
   <!-- ===================== TELA: ACESSO NÃO LIBERADO ===================== -->
   <div id="denied-screen" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4 text-center">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-center">
       <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
         <i data-lucide="lock" class="w-6 h-6"></i>
       </div>
@@ -127,37 +151,33 @@
   <!-- ===================== APLICAÇÃO ===================== -->
   <div id="app-root" class="hidden min-h-screen flex flex-col">
 
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <i data-lucide="activity" class="w-5 h-5"></i>
+    <header class="bg-teal-900 text-white sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between gap-3 pt-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <i data-lucide="heart-pulse" class="w-6 h-6 text-teal-200 shrink-0"></i>
+            <div class="min-w-0">
+              <h1 class="text-base font-semibold truncate">Triagem Clínica</h1>
+              <p class="text-xs text-teal-200 truncate hidden sm:block">Classificação de risco, atendimento e desfecho</p>
+            </div>
           </div>
-          <div class="min-w-0 hidden sm:block">
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Triagem de Pacientes</h1>
-            <p class="text-xs text-slate-500 truncate">Protocolo de Classificação de Risco &bull; Atendimento e Desfecho</p>
+          <div class="flex items-center gap-3">
+            <div class="text-right min-w-0 hidden md:block">
+              <div id="user-email" class="text-xs font-medium text-teal-50 truncate max-w-[220px]"></div>
+              <div id="user-role" class="text-[11px] text-teal-300"></div>
+            </div>
+            <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-teal-50 border border-teal-700 rounded-lg hover:bg-teal-800 transition-colors">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Sair</span>
+            </button>
           </div>
         </div>
-
-        <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg" aria-label="Navegação principal">
-          <button id="tab-triagem" data-tab="triagem" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors">Triagem</button>
-          <button id="tab-config" data-tab="config" type="button" class="hidden px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors inline-flex items-center gap-1.5">
-            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-            Configurações
-            <span id="tab-config-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold items-center justify-center">0</span>
-          </button>
+        <nav class="flex gap-1 mt-2 overflow-x-auto" aria-label="Navegação principal">
+          <button id="tab-triagem" data-tab="triagem" type="button" class="px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="clipboard-list" class="w-4 h-4"></i>Triagem</button>
+          <button id="tab-indicadores" data-tab="indicadores" type="button" class="px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Indicadores</button>
+          <button id="tab-protocolo" data-tab="protocolo" type="button" class="px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="book-open" class="w-4 h-4"></i>Protocolo</button>
+          <button id="tab-config" data-tab="config" type="button" class="hidden px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"><i data-lucide="settings" class="w-4 h-4"></i>Configurações<span id="tab-config-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold items-center justify-center">0</span></button>
         </nav>
-
-        <div class="flex items-center gap-2">
-          <div class="text-right min-w-0 hidden md:block">
-            <div id="user-email" class="text-xs font-medium text-slate-800 truncate max-w-[220px]"></div>
-            <div id="user-role" class="text-[11px] text-slate-500"></div>
-          </div>
-          <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
-            <i data-lucide="log-out" class="w-4 h-4 text-slate-500"></i>
-            <span class="hidden sm:inline">Sair</span>
-          </button>
-        </div>
       </div>
     </header>
 
@@ -171,18 +191,18 @@
             <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
             <span>Exportar CSV</span>
           </button>
-          <button id="btn-new-patient" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 active:bg-teal-800 shadow-sm transition-colors">
+          <button id="btn-new-patient" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 active:bg-teal-800 transition-colors">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Novo Paciente</span>
           </button>
         </div>
 
         <!-- Resumo mensal -->
-        <section aria-label="Resumo por mês" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <section aria-label="Resumo por mês" class="bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
             <div class="flex items-center gap-2">
               <i data-lucide="calendar-days" class="w-4 h-4 text-teal-600"></i>
-              <h2 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wide">Dados por Mês</h2>
+              <h2 class="text-xs sm:text-sm font-semibold text-slate-800">Dados por Mês</h2>
               <span class="text-[11px] text-slate-500 hidden sm:inline">&bull; Clique em um mês para filtrar os atendimentos</span>
             </div>
             <button id="btn-toggle-monthly" type="button" class="text-xs font-medium text-teal-700 hover:text-teal-800 px-2 py-1 rounded-md hover:bg-teal-50 transition-colors">
@@ -192,7 +212,7 @@
           <div id="monthly-summary-body" class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50/50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr class="bg-slate-50/50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2.5 px-4">Mês / Ano</th>
                   <th class="py-2.5 px-3 text-center">Total</th>
                   <th class="py-2.5 px-2 text-center text-red-700">Verm.</th>
@@ -218,7 +238,7 @@
         </section>
 
         <!-- Filtros -->
-        <section class="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <section class="bg-white border border-slate-200 rounded-lg p-3.5 sm:p-4 space-y-3">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="relative flex-1 min-w-0">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -261,11 +281,11 @@
 
         <!-- Lista -->
         <section aria-label="Lista de pacientes na triagem">
-          <div class="hidden lg:block bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="hidden lg:block bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                     <th class="py-3 px-4">Classificação</th>
                     <th class="py-3 px-4">Paciente</th>
                     <th class="py-3 px-4">Especialidade</th>
@@ -284,7 +304,7 @@
 
           <div id="patients-cards-list" class="lg:hidden space-y-3"></div>
 
-          <div id="empty-state" class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center shadow-sm">
+          <div id="empty-state" class="hidden bg-white border border-slate-200 rounded-lg p-10 text-center">
             <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
               <i data-lucide="clipboard-list" class="w-6 h-6"></i>
             </div>
@@ -298,24 +318,73 @@
         </section>
       </div>
 
+      <!-- ============ VIEW: INDICADORES ============ -->
+      <div id="view-indicadores" class="hidden space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900">Indicadores</h2>
+            <p class="text-sm text-slate-500">Resumo dos atendimentos registrados na triagem.</p>
+          </div>
+          <select id="ind-period" aria-label="Período" class="text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="all">Todo o período</option>
+            <option value="month">Este mês</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+          </select>
+        </div>
+        <div id="ind-content" class="space-y-5"></div>
+      </div>
+
+      <!-- ============ VIEW: PROTOCOLO ============ -->
+      <div id="view-protocolo" class="hidden max-w-3xl space-y-5">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">Protocolo de Manchester</h2>
+          <p class="text-sm text-slate-500">Cor de classificação e tempo máximo de espera até o primeiro atendimento.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg divide-y divide-slate-100">
+          <div class="flex items-center gap-4 px-4 py-3 border-l-4 border-l-red-600"><div class="w-24 font-semibold text-slate-900">Vermelho</div><div class="flex-1 text-sm text-slate-600">Emergência</div><div class="text-sm font-medium tabular-nums text-slate-900">Imediato</div></div>
+          <div class="flex items-center gap-4 px-4 py-3 border-l-4 border-l-orange-500"><div class="w-24 font-semibold text-slate-900">Laranja</div><div class="flex-1 text-sm text-slate-600">Muito urgente</div><div class="text-sm font-medium tabular-nums text-slate-900">10 min</div></div>
+          <div class="flex items-center gap-4 px-4 py-3 border-l-4 border-l-amber-400"><div class="w-24 font-semibold text-slate-900">Amarelo</div><div class="flex-1 text-sm text-slate-600">Urgente</div><div class="text-sm font-medium tabular-nums text-slate-900">60 min</div></div>
+          <div class="flex items-center gap-4 px-4 py-3 border-l-4 border-l-emerald-600"><div class="w-24 font-semibold text-slate-900">Verde</div><div class="flex-1 text-sm text-slate-600">Pouco urgente</div><div class="text-sm font-medium tabular-nums text-slate-900">120 min</div></div>
+          <div class="flex items-center gap-4 px-4 py-3 border-l-4 border-l-blue-600"><div class="w-24 font-semibold text-slate-900">Azul</div><div class="flex-1 text-sm text-slate-600">Não urgente</div><div class="text-sm font-medium tabular-nums text-slate-900">240 min</div></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-600 space-y-2">
+          <h3 class="font-semibold text-slate-900">Desfecho do atendimento</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong class="text-slate-800">Consulta:</strong> o paciente segue para atendimento em consulta.</li>
+            <li><strong class="text-slate-800">Pronto-Socorro:</strong> encaminhado ao pronto-socorro.</li>
+            <li><strong class="text-slate-800">UPA:</strong> encaminhado à Unidade de Pronto Atendimento.</li>
+          </ul>
+        </div>
+      </div>
+
       <!-- ============ VIEW: CONFIGURAÇÕES (ADMIN) ============ -->
-      <div id="view-config" class="hidden space-y-5">
+      <div id="view-config" class="hidden">
+        <div class="grid grid-cols-1 md:grid-cols-[12rem_minmax(0,1fr)] gap-6">
+          <nav class="flex md:flex-col gap-1 overflow-x-auto md:self-start" aria-label="Seções de configuração">
+            <button type="button" data-cfg="acessos" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="users" class="w-4 h-4"></i>Acessos</button>
+            <button type="button" data-cfg="seguranca" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="shield-check" class="w-4 h-4"></i>Segurança</button>
+            <button type="button" data-cfg="exibicao" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Exibição</button>
+            <button type="button" data-cfg="dados" class="text-left px-3 py-2 text-sm rounded-md border whitespace-nowrap inline-flex items-center gap-2 transition-colors"><i data-lucide="database" class="w-4 h-4"></i>Dados</button>
+          </nav>
+          <div class="min-w-0">
+        <div id="cfg-acessos" class="space-y-5">
 
         <!-- Solicitações pendentes -->
-        <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2">
             <i data-lucide="inbox" class="w-4 h-4 text-teal-600"></i>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wide">Solicitações de acesso</h2>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-800">Solicitações de acesso</h2>
             <span id="solicitacoes-count" class="text-[11px] font-semibold text-slate-600 bg-slate-100 rounded-full px-2 py-0.5">0</span>
           </div>
           <div id="solicitacoes-list" class="divide-y divide-slate-100"></div>
         </section>
 
         <!-- Adicionar acesso -->
-        <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2">
             <i data-lucide="user-plus" class="w-4 h-4 text-teal-600"></i>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wide">Liberar e-mail</h2>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-800">Liberar e-mail</h2>
           </div>
           <form id="access-form" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end" novalidate>
             <div class="lg:col-span-2">
@@ -346,22 +415,22 @@
                   <option value="admin">Administrador</option>
                 </select>
               </div>
-              <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-colors">Liberar</button>
+              <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Liberar</button>
             </div>
           </form>
         </section>
 
         <!-- Usuários com acesso -->
-        <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 text-teal-600"></i>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wide">Usuários com acesso</h2>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-800">Usuários com acesso</h2>
             <span id="acessos-count" class="text-[11px] font-semibold text-slate-600 bg-slate-100 rounded-full px-2 py-0.5">0</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50/50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr class="bg-slate-50/50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                   <th class="py-2.5 px-4">Nome</th>
                   <th class="py-2.5 px-3">E-mail</th>
                   <th class="py-2.5 px-3">Ramal</th>
@@ -374,17 +443,69 @@
             </table>
           </div>
         </section>
+        </div>
+
+        <div id="cfg-seguranca" class="hidden space-y-5">
+          <section class="bg-white border border-slate-200 rounded-lg">
+            <div class="px-4 py-3 border-b border-slate-100">
+              <h2 class="text-sm font-semibold text-slate-800">Desconexão por inatividade</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Vale para todos os usuários. Quem ficar sem usar o sistema pelo tempo definido é desconectado.</p>
+            </div>
+            <form id="cfg-form" class="p-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+              <div><label for="cfg-idle" class="block text-xs font-semibold text-slate-700 mb-1">Desconectar após</label>
+              <select id="cfg-idle" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="3">3 minutos</option><option value="6">6 minutos (padrão)</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></div>
+              <div><label for="cfg-aviso" class="block text-xs font-semibold text-slate-700 mb-1">Avisar com antecedência de</label>
+              <select id="cfg-aviso" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">1 minuto</option></select></div>
+              <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Salvar</button>
+            </form>
+          </section>
+        </div>
+
+        <div id="cfg-exibicao" class="hidden space-y-5">
+          <section class="bg-white border border-slate-200 rounded-lg">
+            <div class="px-4 py-3 border-b border-slate-100">
+              <h2 class="text-sm font-semibold text-slate-800">Exibição neste computador</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Estas opções ficam salvas só neste navegador e não afetam outros usuários.</p>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label for="pref-densidade" class="block text-xs font-semibold text-slate-700 mb-1">Densidade das tabelas</label>
+              <select id="pref-densidade" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="confortavel">Confortável</option><option value="compacta">Compacta</option></select></div>
+              <div><label for="pref-ordenacao" class="block text-xs font-semibold text-slate-700 mb-1">Ordenação inicial dos pacientes</label>
+              <select id="pref-ordenacao" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"><option value="priority">Maior gravidade</option><option value="recent">Mais recentes</option><option value="name">Nome (A-Z)</option></select></div>
+              <label class="sm:col-span-2 inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input id="pref-resumo" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+                Abrir a Triagem com o resumo mensal recolhido
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <div id="cfg-dados" class="hidden space-y-5">
+          <section class="bg-white border border-slate-200 rounded-lg">
+            <div class="px-4 py-3 border-b border-slate-100">
+              <h2 class="text-sm font-semibold text-slate-800">Cópia de segurança</h2>
+            </div>
+            <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-sm text-slate-600">Baixe os <strong id="backup-count" class="tabular-nums">0</strong> registros de pacientes em um arquivo JSON. Guarde o arquivo em local protegido.</p>
+              <button id="btn-backup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+                <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>Baixar backup
+              </button>
+            </div>
+          </section>
+        </div>
       </div>
+    </div>
+  </div>
     </main>
 
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:text-left text-xs text-slate-400">
-      Sistema de Apoio à Triagem Clínica &bull; Dados sincronizados em tempo real
+      Triagem Clínica &bull; Os dados são sincronizados em tempo real
     </footer>
   </div>
 
   <!-- ===================== MODAL: PACIENTE ===================== -->
   <div id="patient-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+    <div class="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
@@ -401,13 +522,13 @@
         <input type="hidden" id="field-id" value="" />
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-2">
             Classificação de Risco (Triagem) <span class="text-red-500">*</span>
           </label>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="color-selector">
             <label class="cursor-pointer">
               <input type="radio" name="triageColor" value="Vermelho" class="peer sr-only" required />
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 hover:bg-slate-50 transition-all text-center">
+              <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 hover:bg-slate-50 transition-all text-center">
                 <span class="inline-block w-3.5 h-3.5 rounded-full bg-red-600 mb-1"></span>
                 <div class="text-xs font-bold text-slate-900">Vermelho</div>
                 <div class="text-[10px] text-slate-500">Emergência</div>
@@ -415,7 +536,7 @@
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="triageColor" value="Laranja" class="peer sr-only" />
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-orange-500 peer-checked:bg-orange-50 hover:bg-slate-50 transition-all text-center">
+              <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-orange-500 peer-checked:bg-orange-50 hover:bg-slate-50 transition-all text-center">
                 <span class="inline-block w-3.5 h-3.5 rounded-full bg-orange-500 mb-1"></span>
                 <div class="text-xs font-bold text-slate-900">Laranja</div>
                 <div class="text-[10px] text-slate-500">Muito Urgente</div>
@@ -423,7 +544,7 @@
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="triageColor" value="Amarelo" class="peer sr-only" />
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-400 peer-checked:bg-amber-50 hover:bg-slate-50 transition-all text-center">
+              <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-amber-400 peer-checked:bg-amber-50 hover:bg-slate-50 transition-all text-center">
                 <span class="inline-block w-3.5 h-3.5 rounded-full bg-amber-400 mb-1"></span>
                 <div class="text-xs font-bold text-slate-900">Amarelo</div>
                 <div class="text-[10px] text-slate-500">Urgente</div>
@@ -431,7 +552,7 @@
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="triageColor" value="Verde" class="peer sr-only" checked />
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 hover:bg-slate-50 transition-all text-center">
+              <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 hover:bg-slate-50 transition-all text-center">
                 <span class="inline-block w-3.5 h-3.5 rounded-full bg-emerald-600 mb-1"></span>
                 <div class="text-xs font-bold text-slate-900">Verde</div>
                 <div class="text-[10px] text-slate-500">Pouco Urgente</div>
@@ -439,7 +560,7 @@
             </label>
             <label class="cursor-pointer col-span-2 sm:col-span-1">
               <input type="radio" name="triageColor" value="Azul" class="peer sr-only" />
-              <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 hover:bg-slate-50 transition-all text-center">
+              <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 hover:bg-slate-50 transition-all text-center">
                 <span class="inline-block w-3.5 h-3.5 rounded-full bg-blue-600 mb-1"></span>
                 <div class="text-xs font-bold text-slate-900">Azul</div>
                 <div class="text-[10px] text-slate-500">Não Urgente</div>
@@ -481,7 +602,7 @@
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"></textarea>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
           <div class="space-y-2">
             <span class="block text-xs font-semibold text-slate-700">Pediu Exames?</span>
             <div class="flex items-center gap-4">
@@ -521,7 +642,7 @@
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
           <button id="btn-cancel-modal" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">Cancelar</button>
-          <button id="btn-save-patient" type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-colors disabled:opacity-60">Salvar Registro</button>
+          <button id="btn-save-patient" type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors disabled:opacity-60">Salvar Registro</button>
         </div>
       </form>
     </div>
@@ -529,7 +650,7 @@
 
   <!-- ===================== MODAL: EXCLUIR ===================== -->
   <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4">
+    <div class="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
           <i data-lucide="trash-2" class="w-5 h-5"></i>
@@ -548,7 +669,7 @@
 
   <!-- ===================== MODAL: SOLICITAR ACESSO ===================== -->
   <div id="request-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="request-title">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden my-auto">
+    <div class="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-md overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
@@ -586,14 +707,30 @@
         </div>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
           <button id="btn-cancel-request" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">Cancelar</button>
-          <button id="btn-send-request" type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-colors disabled:opacity-60">Enviar solicitação</button>
+          <button id="btn-send-request" type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors disabled:opacity-60">Enviar solicitação</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- ===================== MODAL: INATIVIDADE ===================== -->
+  <div id="idle-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="idle-title">
+    <div class="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <i data-lucide="timer" class="w-5 h-5 text-amber-600 mt-0.5 shrink-0"></i>
+        <div>
+          <h3 id="idle-title" class="text-base font-semibold text-slate-900">Sua sessão vai expirar</h3>
+          <p class="text-sm text-slate-600 mt-1">Você está sem atividade. Por segurança, será desconectado em <strong id="idle-count" class="tabular-nums">30</strong> segundos.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button id="btn-idle-stay" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors">Continuar conectado</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-4 right-4 z-[60] bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-all max-w-[90vw]">
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-[60] bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 transition-all max-w-[90vw]">
     <i data-lucide="info" class="w-4 h-4 text-teal-300 shrink-0"></i>
     <span id="toast-message">Ação realizada</span>
   </div>
