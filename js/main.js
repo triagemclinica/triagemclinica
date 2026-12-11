@@ -7,17 +7,21 @@ import {
   $, showScreen, showToast, normalizeEmail, emailKey, refreshIcons
 } from './utils.js';
 import {
-  getAcesso, listenPacientes, listenAcessos, listenSolicitacoes
+  getAcesso, listenPacientes, listenAcessos, listenSolicitacoes, listenConfig
 } from './db.js';
-import { initAuthUi, limparFormularioLogin } from './auth.js';
+import { initAuthUi, limparFormularioLogin, mostrarAvisoInatividade } from './auth.js';
 import * as triagem from './triagem.js';
 import * as config from './configuracoes.js';
+import * as indicadores from './indicadores.js';
+import * as idle from './idle.js';
+import { aplicarPrefs } from './preferencias.js';
 
 let unsubs = [];
 let runId = 0;
 
-const TAB_ATIVA = ['bg-white', 'text-slate-900', 'shadow-sm'];
-const TAB_INATIVA = ['text-slate-600', 'hover:text-slate-900'];
+const TABS = ['triagem', 'indicadores', 'protocolo', 'config'];
+const TAB_ATIVA = ['text-white', 'border-white'];
+const TAB_INATIVA = ['text-teal-200', 'border-transparent', 'hover:text-white'];
 
 function stopListeners() {
   unsubs.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
@@ -25,7 +29,7 @@ function stopListeners() {
 }
 
 function switchTab(tab) {
-  ['triagem', 'config'].forEach((t) => {
+  TABS.forEach((t) => {
     $(`view-${t}`).classList.toggle('hidden', t !== tab);
     const btn = $(`tab-${t}`);
     TAB_ATIVA.forEach((c) => btn.classList.toggle(c, t === tab));
@@ -45,6 +49,11 @@ function onDbError(err) {
   );
 }
 
+function aoExpirarSessao(minutos) {
+  try { localStorage.setItem('triagem:desconectadoPorInatividade', String(minutos)); } catch (e) { /* ignore */ }
+  signOut(auth);
+}
+
 function startApp(user, access) {
   const email = normalizeEmail(user.email);
   const isAdmin = access.papel === 'admin';
@@ -55,7 +64,17 @@ function startApp(user, access) {
 
   triagem.setUser(email);
   triagem.setRole(isAdmin);
-  unsubs.push(listenPacientes((lista) => triagem.setPatients(lista), onDbError));
+  unsubs.push(listenPacientes((lista) => {
+    triagem.setPatients(lista);
+    indicadores.setPatients(lista);
+    if (isAdmin) config.setPatients(lista);
+  }, onDbError));
+
+  // Tempo de inatividade definido pelo administrador. Se o nó não puder ser lido, vale o padrão (6 min).
+  unsubs.push(listenConfig((cfg) => {
+    idle.definirLimite(cfg.inatividadeMin, cfg.avisoSeg);
+    if (isAdmin) config.setConfig(cfg);
+  }, () => {}));
 
   if (isAdmin) {
     config.setContext({ email });
@@ -63,19 +82,25 @@ function startApp(user, access) {
     unsubs.push(listenSolicitacoes((m) => config.setSolicitacoes(m), onDbError));
   }
 
+  aplicarPrefs();
   switchTab('triagem');
   showScreen('app');
+  idle.iniciar(aoExpirarSessao);
 }
 
 async function handleUser(user) {
   const myRun = ++runId;
   stopListeners();
+  idle.parar();
+  idle.definirLimite();
   triagem.setPatients([]);
   triagem.setRole(false);
+  indicadores.setPatients([]);
   config.reset();
 
   if (!user) {
     limparFormularioLogin();
+    mostrarAvisoInatividade();
     showScreen('auth');
     return;
   }
@@ -114,12 +139,14 @@ async function handleUser(user) {
 
 initAuthUi({ onRefreshUser: () => handleUser(auth.currentUser) });
 triagem.init();
+indicadores.init();
 config.init();
 
 document.querySelectorAll('[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
 });
 $('btn-logout').addEventListener('click', () => signOut(auth));
+$('btn-idle-stay').addEventListener('click', idle.continuar);
 
 refreshIcons();
 showScreen('loading');
